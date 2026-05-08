@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VCP · 原子能力标签体系（在线表）</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#11141b; --panel2:#161a23; --border:#232836;
+  --text:#e7ecf3; --muted:#9aa3b2; --accent:#7c9cff; --accent2:#ffd479;
+  --chip:#1d2230;
+  --p0:#fee2e2; --p0fg:#b91c1c;
+  --p1:#fef3c7; --p1fg:#a16207;
+  --p2:#dcfce7; --p2fg:#15803d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header{padding:20px 28px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;background:rgba(11,13,18,.92);backdrop-filter:blur(8px)}
+header h1{margin:0;font-size:18px;letter-spacing:.5px;display:flex;align-items:center;gap:12px}
+header .stat{font-size:12px;color:var(--muted);font-weight:400}
+header .links{margin-left:auto;font-size:12px;display:flex;gap:14px}
+header .row1{display:flex;align-items:center;gap:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.controls input,.controls select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;outline:none}
+.controls input{min-width:280px}
+.controls input:focus,.controls select:focus{border-color:var(--accent)}
+.controls .btn{background:var(--chip);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer}
+.controls .btn:hover{color:var(--text)}
+.controls .btn.active{color:var(--accent2);border-color:var(--accent2)}
+.summary{display:flex;gap:6px;flex-wrap:wrap;padding:12px 28px 0}
+.summary .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:12px;display:flex;gap:10px;align-items:center;cursor:pointer;user-select:none}
+.summary .card:hover{border-color:var(--accent)}
+.summary .card.active{border-color:var(--accent2);background:var(--panel2)}
+.summary .card b{color:var(--accent2);font-size:14px}
+.summary .card .pill{background:var(--chip);border-radius:4px;padding:1px 6px;color:var(--muted);font-size:11px}
+.tablewrap{padding:16px 28px 100px;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--panel)}
+th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2);color:var(--muted);font-weight:600;position:sticky;top:0;z-index:2;white-space:nowrap;border-bottom:1px solid var(--border)}
+th .sort{color:var(--muted);margin-left:4px;opacity:.5;font-size:10px}
+tr:hover td{background:#141826}
+tr.editable td[contenteditable]{outline:none}
+tr.editable td[contenteditable]:focus{background:#1a1f30;box-shadow:inset 0 0 0 1px var(--accent)}
+.chip{display:inline-block;background:var(--chip);border:1px solid var(--border);color:var(--muted);padding:1px 7px;border-radius:4px;font-size:11px;white-space:nowrap}
+.prio{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:600;font-size:11px}
+.prio.P0{background:var(--p0);color:var(--p0fg)}
+.prio.P1{background:var(--p1);color:var(--p1fg)}
+.prio.P2{background:var(--p2);color:var(--p2fg)}
+.colbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px 0}
+.colbar .toggle{background:var(--chip);border:1px solid var(--border);color:var(--muted);font-size:11px;border-radius:999px;padding:3px 10px;cursor:pointer;user-select:none}
+.colbar .toggle.on{background:#1c2236;color:var(--accent);border-color:#3a4566}
+.empty{padding:60px;text-align:center;color:var(--muted)}
+footer{padding:30px 28px 60px;color:var(--muted);font-size:12px;text-align:center}
+.notice{font-size:11px;color:var(--muted);padding:8px 28px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="row1">
+    <h1>VCP · 原子能力标签体系（在线表）
+      <span class="stat">10 L1 · 42 L2 · 69 L3</span>
+    </h1>
+    <div class="links">
+      <a href="./index.html">← PRD 主页</a>
+      <a href="./vcp_capability_taxonomy.xlsx">📥 下载 xlsx</a>
+      <a href="https://github.com/Yinaaa/vcp-prd" target="_blank">GitHub</a>
+    </div>
+  </div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="搜索：能力名/代号/benchmark/备注…" autofocus />
+    <select id="filter-l1"><option value="">全部 L1</option></select>
+    <select id="filter-prio">
+      <option value="">全部优先级</option>
+      <option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option>
+    </select>
+    <select id="filter-eval">
+      <option value="">全部评测方式</option>
+    </select>
+    <button class="btn" id="btn-edit">✎ 进入编辑模式</button>
+    <button class="btn" id="btn-export">⬇ 导出当前视图 (CSV)</button>
+    <button class="btn" id="btn-reset">重置筛选</button>
+  </div>
+</header>
+
+<div class="summary" id="summary"></div>
+<div class="colbar" id="colbar"></div>
+<div class="notice">小提示：点 L1 卡片可快速筛选；列名右侧三角可排序；编辑模式下改值仅在本浏览器保存（localStorage），导出 CSV 可拿到最新版本。</div>
+
+<div class="tablewrap">
+  <table id="tbl">
+    <thead><tr id="thead-row"></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">没有匹配的能力</div>
+</div>
+
+<footer>VCP · VLM Capability Platform · 数据源与 xlsx 一致 · 由 build_xlsx.py 同步生成</footer>
+
+<script>
+const ROWS = [{"capability_id": "A1.01.scene", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A1", "L2_name": "Coarse Recognition 粗粒度", "L3_code": "A1.01", "L3_name_cn": "场景识别", "L3_name_en": "Scene Recognition", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench CP / MMStar CP", "internal_fresh_set": "A1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": "回答 What is it? 中的整体场景"}, {"capability_id": "A1.02.style", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A1", "L2_name": "Coarse Recognition 粗粒度", "L3_code": "A1.02", "L3_name_cn": "风格识别", "L3_name_en": "Style Recognition", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench CP", "internal_fresh_set": "A1.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A1.03.emotion", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A1", "L2_name": "Coarse Recognition 粗粒度", "L3_code": "A1.03", "L3_name_cn": "情绪识别", "L3_name_en": "Emotion Recognition", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench CP", "internal_fresh_set": "A1.03_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A1.04.topic", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A1", "L2_name": "Coarse Recognition 粗粒度", "L3_code": "A1.04", "L3_name_cn": "主题识别", "L3_name_en": "Topic Recognition", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench CP", "internal_fresh_set": "A1.04_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A1.05.image", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A1", "L2_name": "Coarse Recognition 粗粒度", "L3_code": "A1.05", "L3_name_cn": "画质/美学", "L3_name_en": "Image Quality / Aesthetics", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench CP", "internal_fresh_set": "A1.05_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A2.01.object", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A2", "L2_name": "Object Recognition 物体", "L3_code": "A2.01", "L3_name_cn": "物体存在性", "L3_name_en": "Object Existence", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "MME", "internal_fresh_set": "A2.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A2.02.object", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A2", "L2_name": "Object Recognition 物体", "L3_code": "A2.02", "L3_name_cn": "物体类别", "L3_name_en": "Object Category", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "ImageNet-style", "internal_fresh_set": "A2.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A2.03.open-vocabulary", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A2", "L2_name": "Object Recognition 物体", "L3_code": "A2.03", "L3_name_cn": "开放词表识别", "L3_name_en": "Open-Vocabulary Recognition", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "LVIS", "internal_fresh_set": "A2.03_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A2.04.attribute", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A2", "L2_name": "Object Recognition 物体", "L3_code": "A2.04", "L3_name_cn": "物体属性识别", "L3_name_en": "Attribute Recognition (color/shape/material/size/texture)", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "SEED / MME", "internal_fresh_set": "A2.04_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A3.01.celebrity", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A3", "L2_name": "Fine-grained Entity 细粒度实体", "L3_code": "A3.01", "L3_name_cn": "名人/地标/Logo/艺术品", "L3_name_en": "Celebrity / Landmark / Logo / Artwork", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MME", "internal_fresh_set": "A3.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A3.02.product", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A3", "L2_name": "Fine-grained Entity 细粒度实体", "L3_code": "A3.02", "L3_name_cn": "商品/动植物/食物", "L3_name_en": "Product / Animal & Plant / Food", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "iNaturalist", "internal_fresh_set": "A3.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A3.03.vehicle", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A3", "L2_name": "Fine-grained Entity 细粒度实体", "L3_code": "A3.03", "L3_name_cn": "车辆品牌型号", "L3_name_en": "Vehicle Make & Model", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "Stanford Cars", "internal_fresh_set": "A3.03_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A4.01.printed", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A4", "L2_name": "Text Recognition (OCR)", "L3_code": "A4.01", "L3_name_cn": "印刷体识别", "L3_name_en": "Printed Text OCR", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "OCRBench", "internal_fresh_set": "A4.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A4.02.handwritten", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A4", "L2_name": "Text Recognition (OCR)", "L3_code": "A4.02", "L3_name_cn": "手写识别", "L3_name_en": "Handwritten OCR", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "OCRBench", "internal_fresh_set": "A4.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A4.03.scene", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A4", "L2_name": "Text Recognition (OCR)", "L3_code": "A4.03", "L3_name_cn": "场景文字", "L3_name_en": "Scene Text OCR", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "TextVQA", "internal_fresh_set": "A4.03_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A4.04.multilingual", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A4", "L2_name": "Text Recognition (OCR)", "L3_code": "A4.04", "L3_name_cn": "多语种识别", "L3_name_en": "Multilingual OCR", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MLT", "internal_fresh_set": "A4.04_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A4.05.math", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A4", "L2_name": "Text Recognition (OCR)", "L3_code": "A4.05", "L3_name_cn": "数学公式识别", "L3_name_en": "Math Formula OCR", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "IM2LATEX", "internal_fresh_set": "A4.05_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A4.06.table", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A4", "L2_name": "Text Recognition (OCR)", "L3_code": "A4.06", "L3_name_cn": "表格文字识别", "L3_name_en": "Table Cell Text OCR", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "TableBench", "internal_fresh_set": "A4.06_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A5.01.face", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A5", "L2_name": "Face & Human", "L3_code": "A5.01", "L3_name_cn": "人脸检测/属性", "L3_name_en": "Face Detection / Facial Attribute", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "CelebA", "internal_fresh_set": "A5.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "A5.02.gaze", "L1_code": "A", "L1_name": "Visual Recognition 视觉识别", "L2_code": "A5", "L2_name": "Face & Human", "L3_code": "A5.02", "L3_name_cn": "视线/姿态", "L3_name_en": "Gaze / Pose", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "-", "internal_fresh_set": "A5.02_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "B1.01.phrase", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B1", "L2_name": "Referring Expression Comprehension (REC)", "L3_code": "B1.01", "L3_name_cn": "短语定位 → bbox", "L3_name_en": "Phrase Grounding → bbox", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "RefCOCO/+/g", "internal_fresh_set": "B1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": "Where is it?"}, {"capability_id": "B1.02.referring", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B1", "L2_name": "Referring Expression Comprehension (REC)", "L3_code": "B1.02", "L3_name_cn": "表达分割 → mask", "L3_name_en": "Referring Expression Segmentation", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "gRefCOCO", "internal_fresh_set": "B1.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "B2.01.region", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B2", "L2_name": "Referring Expression Generation (REG)", "L3_code": "B2.01", "L3_name_cn": "区域 → 描述", "L3_name_en": "Region → Caption", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "Visual Genome", "internal_fresh_set": "B2.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "B2.02.dense", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B2", "L2_name": "Referring Expression Generation (REG)", "L3_code": "B2.02", "L3_name_cn": "密集描述", "L3_name_en": "Dense Captioning", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "GRIT", "internal_fresh_set": "B2.02_internal_v1", "eval_methods": "human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "B3.01.single-object", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B3", "L2_name": "Object Localization", "L3_code": "B3.01", "L3_name_cn": "单物体检测", "L3_name_en": "Single-object Detection", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench", "internal_fresh_set": "B3.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "B3.02.multi-object", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B3", "L2_name": "Object Localization", "L3_code": "B3.02", "L3_name_cn": "多物体枚举(含框)", "L3_name_en": "Multi-object Enumeration with boxes", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "Ferret-Bench", "internal_fresh_set": "B3.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "B4.01.point", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B4", "L2_name": "Pointing / Keypoint", "L3_code": "B4.01", "L3_name_cn": "点预测", "L3_name_en": "Point Prediction", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "Molmo PixMo", "internal_fresh_set": "B4.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": "Agent/Robotics 重要"}, {"capability_id": "B4.02.keypoint", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B4", "L2_name": "Pointing / Keypoint", "L3_code": "B4.02", "L3_name_cn": "关键点/轨迹", "L3_name_en": "Keypoint / Trace", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "PIO Bench", "internal_fresh_set": "B4.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "B5.01.semantic", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B5", "L2_name": "Visual Correspondence", "L3_code": "B5.01", "L3_name_cn": "语义/功能/点匹配", "L3_name_en": "Semantic / Functional / Point Matching", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "BLINK", "internal_fresh_set": "B5.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "B5.02.jigsaw", "L1_code": "B", "L1_name": "Visual Grounding 视觉定位", "L2_code": "B5", "L2_name": "Visual Correspondence", "L3_code": "B5.02", "L3_name_cn": "拼图/多视角", "L3_name_en": "Jigsaw / Multi-view", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "BLINK", "internal_fresh_set": "B5.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "C1.01.left_right_above_below", "L1_code": "C", "L1_name": "Spatial & Geometric 空间与几何", "L2_code": "C1", "L2_name": "2D Spatial Relation", "L3_code": "C1.01", "L3_name_cn": "上下左右关系", "L3_name_en": "Left/Right/Above/Below", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench FP-C", "internal_fresh_set": "C1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "C1.02.inside_contains", "L1_code": "C", "L1_name": "Spatial & Geometric 空间与几何", "L2_code": "C1", "L2_name": "2D Spatial Relation", "L3_code": "C1.02", "L3_name_cn": "内含/邻近关系", "L3_name_en": "Inside/Contains · Near/Far", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "SEED", "internal_fresh_set": "C1.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "C2.01.depth", "L1_code": "C", "L1_name": "Spatial & Geometric 空间与几何", "L2_code": "C2", "L2_name": "3D Spatial", "L3_code": "C2.01", "L3_name_cn": "深度/相对深度", "L3_name_en": "Depth / Relative Depth", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "BLINK", "internal_fresh_set": "C2.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "C2.02.occlusion", "L1_code": "C", "L1_name": "Spatial & Geometric 空间与几何", "L2_code": "C2", "L2_name": "3D Spatial", "L3_code": "C2.02", "L3_name_cn": "遮挡/多视角/相机姿态", "L3_name_en": "Occlusion / Multi-view / Camera Pose", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "BLINK", "internal_fresh_set": "C2.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "C3.01.shape", "L1_code": "C", "L1_name": "Spatial & Geometric 空间与几何", "L2_code": "C3", "L2_name": "Geometric", "L3_code": "C3.01", "L3_name_cn": "形状/尺寸/对称/角度", "L3_name_en": "Shape / Size / Symmetry / Angle", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MathVista", "internal_fresh_set": "C3.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "C4.01.relative", "L1_code": "C", "L1_name": "Spatial & Geometric 空间与几何", "L2_code": "C4", "L2_name": "Reflectance & Material", "L3_code": "C4.01", "L3_name_cn": "反射率/材质识别", "L3_name_en": "Relative Reflectance / Material ID", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "BLINK", "internal_fresh_set": "C4.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "D1.01.object", "L1_code": "D", "L1_name": "Counting & Measurement 计数与量化", "L2_code": "D1", "L2_name": "Counting", "L3_code": "D1.01", "L3_name_cn": "物体计数", "L3_name_en": "Object Counting", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "TallyQA", "internal_fresh_set": "D1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "D1.02.crowd", "L1_code": "D", "L1_name": "Counting & Measurement 计数与量化", "L2_code": "D1", "L2_name": "Counting", "L3_code": "D1.02", "L3_name_cn": "人群计数", "L3_name_en": "Crowd Counting", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "-", "internal_fresh_set": "D1.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "D1.03.attribute-conditioned", "L1_code": "D", "L1_name": "Counting & Measurement 计数与量化", "L2_code": "D1", "L2_name": "Counting", "L3_code": "D1.03", "L3_name_cn": "属性条件计数", "L3_name_en": "Attribute-conditioned Counting", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "自建", "internal_fresh_set": "D1.03_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": "如『红色苹果有几个』"}, {"capability_id": "D2.01.size", "L1_code": "D", "L1_name": "Counting & Measurement 计数与量化", "L2_code": "D2", "L2_name": "Comparison", "L3_code": "D2.01", "L3_name_cn": "尺寸/数量/属性比较", "L3_name_en": "Size / Quantity / Attribute Comparison", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench", "internal_fresh_set": "D2.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "D3.01.length", "L1_code": "D", "L1_name": "Counting & Measurement 计数与量化", "L2_code": "D3", "L2_name": "Measurement", "L3_code": "D3.01", "L3_name_cn": "长度/面积/距离估计", "L3_name_en": "Length / Area / Distance Estimation", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "自建", "internal_fresh_set": "D3.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "E1.01.physical", "L1_code": "E", "L1_name": "Relation & Interaction 关系与交互", "L2_code": "E1", "L2_name": "Object-Object Relation", "L3_code": "E1.01", "L3_name_cn": "物-物物理/空间/比较关系", "L3_name_en": "Physical / Spatial / Comparative Relation", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "VSR", "internal_fresh_set": "E1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "E2.01.action", "L1_code": "E", "L1_name": "Relation & Interaction 关系与交互", "L2_code": "E2", "L2_name": "Human-Object Interaction (HOI)", "L3_code": "E2.01", "L3_name_cn": "动作/活动/工具使用", "L3_name_en": "Action / Activity / Tool Use", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "HICO-DET", "internal_fresh_set": "E2.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "E3.01.social", "L1_code": "E", "L1_name": "Relation & Interaction 关系与交互", "L2_code": "E3", "L2_name": "Person-Person Relation", "L3_code": "E3.01", "L3_name_cn": "社会关系识别", "L3_name_en": "Social Relation", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "PIPA", "internal_fresh_set": "E3.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "E4.01.ecological", "L1_code": "E", "L1_name": "Relation & Interaction 关系与交互", "L2_code": "E4", "L2_name": "Nature Relation", "L3_code": "E4.01", "L3_name_cn": "生态/生物关系", "L3_name_en": "Ecological / Biological Relation", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "-", "internal_fresh_set": "E4.01_internal_v1", "eval_methods": "human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "F1.01.layout", "L1_code": "F", "L1_name": "Document & Structured 文档与结构化视觉", "L2_code": "F1", "L2_name": "Document Understanding", "L3_code": "F1.01", "L3_name_cn": "版面分析与表单解析", "L3_name_en": "Layout / Form / Receipt / Invoice Parsing", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "DocVQA", "internal_fresh_set": "F1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "F2.01.chart", "L1_code": "F", "L1_name": "Document & Structured 文档与结构化视觉", "L2_code": "F2", "L2_name": "Chart Understanding", "L3_code": "F2.01", "L3_name_cn": "图表问答", "L3_name_en": "Chart QA (Bar/Line/Pie/Scatter)", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "ChartQA", "internal_fresh_set": "F2.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "F2.02.chart-to-table", "L1_code": "F", "L1_name": "Document & Structured 文档与结构化视觉", "L2_code": "F2", "L2_name": "Chart Understanding", "L3_code": "F2.02", "L3_name_cn": "图表转表格", "L3_name_en": "Chart-to-Table", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "PlotQA", "internal_fresh_set": "F2.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "F3.01.table", "L1_code": "F", "L1_name": "Document & Structured 文档与结构化视觉", "L2_code": "F3", "L2_name": "Table Understanding", "L3_code": "F3.01", "L3_name_cn": "表格结构识别/单元格QA", "L3_name_en": "Table Structure / Cell-level QA", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "TableBench", "internal_fresh_set": "F3.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "F4.01.flow", "L1_code": "F", "L1_name": "Document & Structured 文档与结构化视觉", "L2_code": "F4", "L2_name": "Diagram / Flowchart", "L3_code": "F4.01", "L3_name_cn": "流程图/技术图/思维导图", "L3_name_en": "Flow Chart / Diagram / Mind Map", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "AI2D", "internal_fresh_set": "F4.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "F5.01.ui", "L1_code": "F", "L1_name": "Document & Structured 文档与结构化视觉", "L2_code": "F5", "L2_name": "GUI / Screenshot", "L3_code": "F5.01", "L3_name_cn": "UI 元素识别", "L3_name_en": "UI Element Detection / Icon", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "ScreenSpot", "internal_fresh_set": "F5.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": "Agent 项目核心"}, {"capability_id": "F5.02.gui", "L1_code": "F", "L1_name": "Document & Structured 文档与结构化视觉", "L2_code": "F5", "L2_name": "GUI / Screenshot", "L3_code": "F5.02", "L3_name_cn": "GUI Grounding", "L3_name_en": "GUI Grounding (for agents)", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "ScreenSpot-V2", "internal_fresh_set": "F5.02_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "F6.01.infographic", "L1_code": "F", "L1_name": "Document & Structured 文档与结构化视觉", "L2_code": "F6", "L2_name": "Infographic", "L3_code": "F6.01", "L3_name_cn": "信息图综合阅读", "L3_name_en": "Infographic Reading", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "InfographicVQA", "internal_fresh_set": "F6.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "G1.01.daily", "L1_code": "G", "L1_name": "Knowledge-intensive 知识密集型", "L2_code": "G1", "L2_name": "Commonsense", "L3_code": "G1.01", "L3_name_cn": "日常/物理常识", "L3_name_en": "Daily / Physical Commonsense", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench LR", "internal_fresh_set": "G1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "G2.01.geography", "L1_code": "G", "L1_name": "Knowledge-intensive 知识密集型", "L2_code": "G2", "L2_name": "World & Cultural", "L3_code": "G2.01", "L3_name_cn": "地理/历史/Meme/流行文化", "L3_name_en": "Geography / History / Meme / Pop Culture", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MMMU", "internal_fresh_set": "G2.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "G3.01.medical", "L1_code": "G", "L1_name": "Knowledge-intensive 知识密集型", "L2_code": "G3", "L2_name": "Domain Knowledge", "L3_code": "G3.01", "L3_name_cn": "医疗影像", "L3_name_en": "Medical Imaging", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "PMC-VQA", "internal_fresh_set": "G3.01_internal_v1", "eval_methods": "human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": "专家人评必需"}, {"capability_id": "G3.02.scientific", "L1_code": "G", "L1_name": "Knowledge-intensive 知识密集型", "L2_code": "G3", "L2_name": "Domain Knowledge", "L3_code": "G3.02", "L3_name_cn": "科学图表/工程/法律", "L3_name_en": "Scientific / Engineering / Legal", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "MMMU", "internal_fresh_set": "G3.02_internal_v1", "eval_methods": "human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "H1.01.deductive", "L1_code": "H", "L1_name": "Reasoning 推理", "L2_code": "H1", "L2_name": "Logical Reasoning", "L3_code": "H1.01", "L3_name_cn": "演绎/归纳/IQ", "L3_name_en": "Deductive / Inductive / IQ (Raven)", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MMStar LR / BLINK", "internal_fresh_set": "H1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "H2.01.geometry", "L1_code": "H", "L1_name": "Reasoning 推理", "L2_code": "H2", "L2_name": "Mathematical Reasoning", "L3_code": "H2.01", "L3_name_cn": "几何/算术/统计阅读", "L3_name_en": "Geometry / Arithmetic-from-image / Stats", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "MathVista", "internal_fresh_set": "H2.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "H3.01.future", "L1_code": "H", "L1_name": "Reasoning 推理", "L2_code": "H3", "L2_name": "Causal / Temporal", "L3_code": "H3.01", "L3_name_cn": "因果/未来预测/过程", "L3_name_en": "Future Prediction / Cause-Effect / Procedure", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "SEED temporal", "internal_fresh_set": "H3.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "H4.01.affordance", "L1_code": "H", "L1_name": "Reasoning 推理", "L2_code": "H4", "L2_name": "Functional Reasoning", "L3_code": "H4.01", "L3_name_cn": "可供性/身份/功能推理", "L3_name_en": "Affordance / Identity / Function", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "MMBench", "internal_fresh_set": "H4.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "H5.01.code", "L1_code": "H", "L1_name": "Reasoning 推理", "L2_code": "H5", "L2_name": "Code / Structured", "L3_code": "H5.01", "L3_name_cn": "图转代码/图转图表代码", "L3_name_en": "Code from Image / Chart-to-Code", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "Design2Code", "internal_fresh_set": "H5.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "I1.01.short", "L1_code": "I", "L1_name": "Generative Description 生成式描述", "L2_code": "I1", "L2_name": "Captioning", "L3_code": "I1.01", "L3_name_cn": "短/长/风格化描述", "L3_name_en": "Short / Detailed / Stylized Caption", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "COCO / DCI", "internal_fresh_set": "I1.01_internal_v1", "eval_methods": "llm-judge + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "I2.01.multi-image", "L1_code": "I", "L1_name": "Generative Description 生成式描述", "L2_code": "I2", "L2_name": "Storytelling", "L3_code": "I2.01", "L3_name_cn": "多图叙事", "L3_name_en": "Multi-image Narrative", "definition": "", "priority": "P2", "business_scenes": "", "owner": "", "primary_benchmark": "VIST", "internal_fresh_set": "I2.01_internal_v1", "eval_methods": "human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "I3.01.spot-the-diff", "L1_code": "I", "L1_name": "Generative Description 生成式描述", "L2_code": "I3", "L2_name": "Difference Description", "L3_code": "I3.01", "L3_name_cn": "差异/变化描述", "L3_name_en": "Spot-the-Diff / Change Captioning", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "Spot-the-Diff", "internal_fresh_set": "I3.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "J1.01.object", "L1_code": "J", "L1_name": "Trustworthiness 可信与鲁棒", "L2_code": "J1", "L2_name": "Hallucination Resistance", "L3_code": "J1.01", "L3_name_cn": "物体/属性/关系幻觉", "L3_name_en": "Object / Attribute / Relation Hallucination", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "POPE / HallusionBench", "internal_fresh_set": "J1.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "J2.01.deepfake", "L1_code": "J", "L1_name": "Trustworthiness 可信与鲁棒", "L2_code": "J2", "L2_name": "Forensics / Authenticity", "L3_code": "J2.01", "L3_name_cn": "Deepfake / 篡改 / AIGC 检测", "L3_name_en": "Deepfake / Manipulation / AIGC Detection", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "BLINK Forensic", "internal_fresh_set": "J2.01_internal_v1", "eval_methods": "auto", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "J3.01.nsfw", "L1_code": "J", "L1_name": "Trustworthiness 可信与鲁棒", "L2_code": "J3", "L2_name": "Safety", "L3_code": "J3.01", "L3_name_cn": "NSFW/暴力/PII", "L3_name_en": "NSFW / Violence / PII", "definition": "", "priority": "P0", "business_scenes": "", "owner": "", "primary_benchmark": "自建", "internal_fresh_set": "J3.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}, {"capability_id": "J4.01.demographic", "L1_code": "J", "L1_name": "Trustworthiness 可信与鲁棒", "L2_code": "J4", "L2_name": "Bias / Fairness", "L3_code": "J4.01", "L3_name_cn": "人口统计学偏见", "L3_name_en": "Demographic Bias", "definition": "", "priority": "P1", "business_scenes": "", "owner": "", "primary_benchmark": "FairFace", "internal_fresh_set": "J4.01_internal_v1", "eval_methods": "auto + human", "metrics": "", "current_score": "", "sota_score": "", "target_next_iter": "", "sft_count": "", "data_gap_estimate": "", "upstream_deps": "", "downstream_users": "", "status": "draft", "notes": ""}];
+const SUMMARY = [{"L1": "A", "name": "Visual Recognition 视觉识别", "L2": 5, "L3": 20, "P0": 6, "P1": 7, "P2": 7}, {"L1": "B", "name": "Visual Grounding 视觉定位", "L2": 5, "L3": 10, "P0": 3, "P1": 5, "P2": 2}, {"L1": "C", "name": "Spatial & Geometric 空间与几何", "L2": 4, "L3": 6, "P0": 1, "P1": 3, "P2": 2}, {"L1": "D", "name": "Counting & Measurement 计数与量化", "L2": 3, "L3": 5, "P0": 2, "P1": 1, "P2": 2}, {"L1": "E", "name": "Relation & Interaction 关系与交互", "L2": 4, "L3": 4, "P0": 0, "P1": 2, "P2": 2}, {"L1": "F", "name": "Document & Structured 文档与结构化视觉", "L2": 6, "L3": 8, "P0": 4, "P1": 4, "P2": 0}, {"L1": "G", "name": "Knowledge-intensive 知识密集型", "L2": 3, "L3": 4, "P0": 0, "P1": 2, "P2": 2}, {"L1": "H", "name": "Reasoning 推理", "L2": 5, "L3": 5, "P0": 1, "P1": 4, "P2": 0}, {"L1": "I", "name": "Generative Description 生成式描述", "L2": 3, "L3": 3, "P0": 1, "P1": 1, "P2": 1}, {"L1": "J", "name": "Trustworthiness 可信与鲁棒", "L2": 4, "L3": 4, "P0": 2, "P1": 2, "P2": 0}];
+
+const COLS = [
+  {key:"capability_id", label:"capability_id", width:240, default:true},
+  {key:"L1_code", label:"L1", width:50, default:true},
+  {key:"L1_name", label:"L1 名称", width:220, default:false},
+  {key:"L2_code", label:"L2", width:60, default:true},
+  {key:"L2_name", label:"L2 名称", width:260, default:true},
+  {key:"L3_code", label:"L3", width:70, default:true},
+  {key:"L3_name_cn", label:"L3 中文", width:180, default:true},
+  {key:"L3_name_en", label:"L3 英文", width:240, default:true},
+  {key:"definition", label:"定义", width:240, default:false, editable:true},
+  {key:"priority", label:"优先级", width:80, default:true, kind:"prio"},
+  {key:"business_scenes", label:"业务场景", width:180, default:false, editable:true},
+  {key:"owner", label:"Owner", width:100, default:false, editable:true},
+  {key:"primary_benchmark", label:"主对外评测集", width:180, default:true},
+  {key:"internal_fresh_set", label:"自建 fresh set", width:180, default:false},
+  {key:"eval_methods", label:"评测方式", width:140, default:true},
+  {key:"metrics", label:"metrics", width:140, default:false, editable:true},
+  {key:"current_score", label:"current", width:80, default:true, editable:true},
+  {key:"sota_score", label:"SOTA", width:80, default:true, editable:true},
+  {key:"target_next_iter", label:"target", width:80, default:false, editable:true},
+  {key:"sft_count", label:"sft_count", width:90, default:false, editable:true},
+  {key:"data_gap_estimate", label:"数据缺口", width:200, default:false, editable:true},
+  {key:"upstream_deps", label:"上游依赖", width:140, default:false, editable:true},
+  {key:"downstream_users", label:"下游消费者", width:140, default:false, editable:true},
+  {key:"status", label:"status", width:90, default:false},
+  {key:"notes", label:"备注", width:200, default:true, editable:true},
+];
+
+const STORAGE_KEY = "vcp.taxonomy.edits.v1";
+
+const state = {
+  q: "",
+  l1: "",
+  prio: "",
+  eval: "",
+  sortKey: "L3_code",
+  sortDir: 1,
+  visible: new Set(COLS.filter(c=>c.default).map(c=>c.key)),
+  edit: false,
+  edits: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+};
+
+const $ = (s,r=document) => r.querySelector(s);
+const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+
+function buildSummary(){
+  const el = $("#summary");
+  el.innerHTML = "";
+  const all = document.createElement("div");
+  all.className = "card" + (state.l1==="" ? " active" : "");
+  all.innerHTML = `<b>全部</b><span class="pill">L1 ${SUMMARY.length}</span><span class="pill">L3 69</span>`;
+  all.onclick = () => { state.l1=""; $("#filter-l1").value=""; render(); };
+  el.appendChild(all);
+  SUMMARY.forEach(s => {
+    const d = document.createElement("div");
+    d.className = "card" + (state.l1===s.L1 ? " active" : "");
+    d.innerHTML = `<b>${s.L1}</b> ${s.name}
+      <span class="pill">L2 ${s.L2}</span>
+      <span class="pill">L3 ${s.L3}</span>
+      <span class="pill" style="color:#ff9aa0">P0 ${s.P0}</span>`;
+    d.onclick = () => { state.l1 = (state.l1===s.L1 ? "" : s.L1); $("#filter-l1").value=state.l1; render(); };
+    el.appendChild(d);
+  });
+}
+
+function buildColbar(){
+  const el = $("#colbar");
+  el.innerHTML = "";
+  COLS.forEach(c => {
+    const t = document.createElement("span");
+    t.className = "toggle" + (state.visible.has(c.key)?" on":"");
+    t.textContent = c.label;
+    t.onclick = () => {
+      if(state.visible.has(c.key)) state.visible.delete(c.key);
+      else state.visible.add(c.key);
+      render();
+    };
+    el.appendChild(t);
+  });
+}
+
+function buildSelectors(){
+  const sl = $("#filter-l1");
+  SUMMARY.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.L1; o.textContent = `${s.L1} · ${s.name}`;
+    sl.appendChild(o);
+  });
+  const evals = Array.from(new Set(ROWS.map(r=>r.eval_methods))).sort();
+  const se = $("#filter-eval");
+  evals.forEach(v => {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = v;
+    se.appendChild(o);
+  });
+}
+
+function applyEdits(rows){
+  return rows.map(r => {
+    const e = state.edits[r.capability_id] || {};
+    return Object.assign({}, r, e);
+  });
+}
+
+function getFiltered(){
+  let rows = applyEdits(ROWS);
+  if(state.l1) rows = rows.filter(r => r.L1_code===state.l1);
+  if(state.prio) rows = rows.filter(r => r.priority===state.prio);
+  if(state.eval) rows = rows.filter(r => r.eval_methods===state.eval);
+  if(state.q){
+    const q = state.q.toLowerCase();
+    rows = rows.filter(r =>
+      Object.values(r).some(v => String(v).toLowerCase().includes(q))
+    );
+  }
+  rows.sort((a,b) => {
+    const av = String(a[state.sortKey] ?? "");
+    const bv = String(b[state.sortKey] ?? "");
+    return av.localeCompare(bv,"zh") * state.sortDir;
+  });
+  return rows;
+}
+
+function render(){
+  buildSummary();
+  buildColbar();
+  const cols = COLS.filter(c => state.visible.has(c.key));
+  const thead = $("#thead-row");
+  thead.innerHTML = "";
+  cols.forEach(c => {
+    const th = document.createElement("th");
+    th.style.minWidth = c.width + "px";
+    th.style.cursor = "pointer";
+    const arrow = state.sortKey===c.key ? (state.sortDir===1?"▲":"▼") : "↕";
+    th.innerHTML = `${c.label}<span class="sort">${arrow}</span>`;
+    th.onclick = () => {
+      if(state.sortKey===c.key) state.sortDir = -state.sortDir;
+      else { state.sortKey = c.key; state.sortDir = 1; }
+      render();
+    };
+    thead.appendChild(th);
+  });
+
+  const rows = getFiltered();
+  const tbody = $("#tbody");
+  tbody.innerHTML = "";
+  $("#empty").style.display = rows.length ? "none" : "block";
+
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    if(state.edit) tr.className = "editable";
+    cols.forEach(c => {
+      const td = document.createElement("td");
+      const v = r[c.key] ?? "";
+      if(c.kind==="prio" && v) td.innerHTML = `<span class="prio ${v}">${v}</span>`;
+      else if(c.key==="L1_code" && v) td.innerHTML = `<span class="chip">${v}</span>`;
+      else if(c.key==="L2_code" && v) td.innerHTML = `<span class="chip">${v}</span>`;
+      else if(c.key==="L3_code" && v) td.innerHTML = `<span class="chip">${v}</span>`;
+      else td.textContent = v;
+      if(state.edit && c.editable){
+        td.contentEditable = "true";
+        td.spellcheck = false;
+        td.dataset.cap = r.capability_id;
+        td.dataset.key = c.key;
+        td.addEventListener("blur", onCellEdit);
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function onCellEdit(e){
+  const td = e.target;
+  const cap = td.dataset.cap, key = td.dataset.key;
+  const val = td.textContent.trim();
+  state.edits[cap] = state.edits[cap] || {};
+  state.edits[cap][key] = val;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.edits));
+}
+
+function exportCSV(){
+  const cols = COLS.filter(c => state.visible.has(c.key));
+  const rows = getFiltered();
+  const escape = v => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+  };
+  const lines = [cols.map(c=>c.label).join(",")];
+  rows.forEach(r => lines.push(cols.map(c=>escape(r[c.key])).join(",")));
+  const blob = new Blob(["﻿"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "vcp_taxonomy_view.csv";
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function bind(){
+  $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
+  $("#filter-l1").addEventListener("change", e => { state.l1 = e.target.value; render(); });
+  $("#filter-prio").addEventListener("change", e => { state.prio = e.target.value; render(); });
+  $("#filter-eval").addEventListener("change", e => { state.eval = e.target.value; render(); });
+  $("#btn-reset").addEventListener("click", () => {
+    state.q = state.l1 = state.prio = state.eval = "";
+    $("#q").value=""; $("#filter-l1").value=""; $("#filter-prio").value=""; $("#filter-eval").value="";
+    render();
+  });
+  $("#btn-export").addEventListener("click", exportCSV);
+  $("#btn-edit").addEventListener("click", e => {
+    state.edit = !state.edit;
+    e.target.classList.toggle("active", state.edit);
+    e.target.textContent = state.edit ? "✓ 退出编辑" : "✎ 进入编辑模式";
+    render();
+  });
+}
+
+buildSelectors();
+bind();
+render();
+</script>
+</body>
+</html>

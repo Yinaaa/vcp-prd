@@ -1,10 +1,12 @@
-"""Generate VCP atomic capability taxonomy + capability card Excel."""
+"""Generate VCP atomic capability taxonomy + capability card Excel + Online HTML."""
+import json
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 OUT = "/Users/bytedance/vibecoding/vcp-prd/vcp_capability_taxonomy.xlsx"
+HTML_OUT = "/Users/bytedance/vibecoding/vcp-prd/taxonomy.html"
 
 # (L1_code, L1_name_cn, L2_code, L2_name_cn, L3_code, L3_name_cn, L3_name_en, benchmark, eval_methods, default_priority, scope_note)
 ROWS = [
@@ -330,6 +332,381 @@ def main():
     print("ok ->", OUT)
     print(f"L3 rows: {n_data_rows}")
     print(f"L1: {len(agg)}; L2: {sum(len(a['L2']) for a in agg.values())}")
+
+    build_html(headers, n_data_rows, agg)
+
+
+def build_html(headers, n_rows, agg):
+    """Render an interactive standalone taxonomy.html (search / filter / column toggle)."""
+    rows_json = []
+    for r in ROWS:
+        l1c, l1n, l2c, l2n, l3c, l3cn, l3en, bench, evalm, prio, note = r
+        cap_id = f"{l3c}.{l3en.split(' ')[0].lower().replace('/', '_')}"
+        rows_json.append({
+            "capability_id": cap_id,
+            "L1_code": l1c, "L1_name": l1n,
+            "L2_code": l2c, "L2_name": l2n,
+            "L3_code": l3c, "L3_name_cn": l3cn, "L3_name_en": l3en,
+            "definition": "",
+            "priority": prio,
+            "business_scenes": "",
+            "owner": "",
+            "primary_benchmark": bench,
+            "internal_fresh_set": f"{l3c}_internal_v1",
+            "eval_methods": evalm,
+            "metrics": "",
+            "current_score": "",
+            "sota_score": "",
+            "target_next_iter": "",
+            "sft_count": "",
+            "data_gap_estimate": "",
+            "upstream_deps": "",
+            "downstream_users": "",
+            "status": "draft",
+            "notes": note,
+        })
+
+    summary = [{"L1": k, "name": agg[k]["name"], "L2": len(agg[k]["L2"]),
+                "L3": agg[k]["L3"], "P0": agg[k]["P0"],
+                "P1": agg[k]["P1"], "P2": agg[k]["P2"]}
+               for k in sorted(agg.keys())]
+
+    html = TEMPLATE.replace("__ROWS__", json.dumps(rows_json, ensure_ascii=False)) \
+                   .replace("__SUMMARY__", json.dumps(summary, ensure_ascii=False)) \
+                   .replace("__N__", str(n_rows)) \
+                   .replace("__N_L1__", str(len(agg))) \
+                   .replace("__N_L2__", str(sum(len(a['L2']) for a in agg.values())))
+    with open(HTML_OUT, "w", encoding="utf-8") as f:
+        f.write(html)
+    print("ok ->", HTML_OUT)
+
+
+TEMPLATE = r"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VCP · 原子能力标签体系（在线表）</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#11141b; --panel2:#161a23; --border:#232836;
+  --text:#e7ecf3; --muted:#9aa3b2; --accent:#7c9cff; --accent2:#ffd479;
+  --chip:#1d2230;
+  --p0:#fee2e2; --p0fg:#b91c1c;
+  --p1:#fef3c7; --p1fg:#a16207;
+  --p2:#dcfce7; --p2fg:#15803d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header{padding:20px 28px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;background:rgba(11,13,18,.92);backdrop-filter:blur(8px)}
+header h1{margin:0;font-size:18px;letter-spacing:.5px;display:flex;align-items:center;gap:12px}
+header .stat{font-size:12px;color:var(--muted);font-weight:400}
+header .links{margin-left:auto;font-size:12px;display:flex;gap:14px}
+header .row1{display:flex;align-items:center;gap:14px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.controls input,.controls select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;outline:none}
+.controls input{min-width:280px}
+.controls input:focus,.controls select:focus{border-color:var(--accent)}
+.controls .btn{background:var(--chip);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer}
+.controls .btn:hover{color:var(--text)}
+.controls .btn.active{color:var(--accent2);border-color:var(--accent2)}
+.summary{display:flex;gap:6px;flex-wrap:wrap;padding:12px 28px 0}
+.summary .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:12px;display:flex;gap:10px;align-items:center;cursor:pointer;user-select:none}
+.summary .card:hover{border-color:var(--accent)}
+.summary .card.active{border-color:var(--accent2);background:var(--panel2)}
+.summary .card b{color:var(--accent2);font-size:14px}
+.summary .card .pill{background:var(--chip);border-radius:4px;padding:1px 6px;color:var(--muted);font-size:11px}
+.tablewrap{padding:16px 28px 100px;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--panel)}
+th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2);color:var(--muted);font-weight:600;position:sticky;top:0;z-index:2;white-space:nowrap;border-bottom:1px solid var(--border)}
+th .sort{color:var(--muted);margin-left:4px;opacity:.5;font-size:10px}
+tr:hover td{background:#141826}
+tr.editable td[contenteditable]{outline:none}
+tr.editable td[contenteditable]:focus{background:#1a1f30;box-shadow:inset 0 0 0 1px var(--accent)}
+.chip{display:inline-block;background:var(--chip);border:1px solid var(--border);color:var(--muted);padding:1px 7px;border-radius:4px;font-size:11px;white-space:nowrap}
+.prio{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:600;font-size:11px}
+.prio.P0{background:var(--p0);color:var(--p0fg)}
+.prio.P1{background:var(--p1);color:var(--p1fg)}
+.prio.P2{background:var(--p2);color:var(--p2fg)}
+.colbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px 0}
+.colbar .toggle{background:var(--chip);border:1px solid var(--border);color:var(--muted);font-size:11px;border-radius:999px;padding:3px 10px;cursor:pointer;user-select:none}
+.colbar .toggle.on{background:#1c2236;color:var(--accent);border-color:#3a4566}
+.empty{padding:60px;text-align:center;color:var(--muted)}
+footer{padding:30px 28px 60px;color:var(--muted);font-size:12px;text-align:center}
+.notice{font-size:11px;color:var(--muted);padding:8px 28px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="row1">
+    <h1>VCP · 原子能力标签体系（在线表）
+      <span class="stat">__N_L1__ L1 · __N_L2__ L2 · __N__ L3</span>
+    </h1>
+    <div class="links">
+      <a href="./index.html">← PRD 主页</a>
+      <a href="./vcp_capability_taxonomy.xlsx">📥 下载 xlsx</a>
+      <a href="https://github.com/Yinaaa/vcp-prd" target="_blank">GitHub</a>
+    </div>
+  </div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="搜索：能力名/代号/benchmark/备注…" autofocus />
+    <select id="filter-l1"><option value="">全部 L1</option></select>
+    <select id="filter-prio">
+      <option value="">全部优先级</option>
+      <option value="P0">P0</option><option value="P1">P1</option><option value="P2">P2</option>
+    </select>
+    <select id="filter-eval">
+      <option value="">全部评测方式</option>
+    </select>
+    <button class="btn" id="btn-edit">✎ 进入编辑模式</button>
+    <button class="btn" id="btn-export">⬇ 导出当前视图 (CSV)</button>
+    <button class="btn" id="btn-reset">重置筛选</button>
+  </div>
+</header>
+
+<div class="summary" id="summary"></div>
+<div class="colbar" id="colbar"></div>
+<div class="notice">小提示：点 L1 卡片可快速筛选；列名右侧三角可排序；编辑模式下改值仅在本浏览器保存（localStorage），导出 CSV 可拿到最新版本。</div>
+
+<div class="tablewrap">
+  <table id="tbl">
+    <thead><tr id="thead-row"></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">没有匹配的能力</div>
+</div>
+
+<footer>VCP · VLM Capability Platform · 数据源与 xlsx 一致 · 由 build_xlsx.py 同步生成</footer>
+
+<script>
+const ROWS = __ROWS__;
+const SUMMARY = __SUMMARY__;
+
+const COLS = [
+  {key:"capability_id", label:"capability_id", width:240, default:true},
+  {key:"L1_code", label:"L1", width:50, default:true},
+  {key:"L1_name", label:"L1 名称", width:220, default:false},
+  {key:"L2_code", label:"L2", width:60, default:true},
+  {key:"L2_name", label:"L2 名称", width:260, default:true},
+  {key:"L3_code", label:"L3", width:70, default:true},
+  {key:"L3_name_cn", label:"L3 中文", width:180, default:true},
+  {key:"L3_name_en", label:"L3 英文", width:240, default:true},
+  {key:"definition", label:"定义", width:240, default:false, editable:true},
+  {key:"priority", label:"优先级", width:80, default:true, kind:"prio"},
+  {key:"business_scenes", label:"业务场景", width:180, default:false, editable:true},
+  {key:"owner", label:"Owner", width:100, default:false, editable:true},
+  {key:"primary_benchmark", label:"主对外评测集", width:180, default:true},
+  {key:"internal_fresh_set", label:"自建 fresh set", width:180, default:false},
+  {key:"eval_methods", label:"评测方式", width:140, default:true},
+  {key:"metrics", label:"metrics", width:140, default:false, editable:true},
+  {key:"current_score", label:"current", width:80, default:true, editable:true},
+  {key:"sota_score", label:"SOTA", width:80, default:true, editable:true},
+  {key:"target_next_iter", label:"target", width:80, default:false, editable:true},
+  {key:"sft_count", label:"sft_count", width:90, default:false, editable:true},
+  {key:"data_gap_estimate", label:"数据缺口", width:200, default:false, editable:true},
+  {key:"upstream_deps", label:"上游依赖", width:140, default:false, editable:true},
+  {key:"downstream_users", label:"下游消费者", width:140, default:false, editable:true},
+  {key:"status", label:"status", width:90, default:false},
+  {key:"notes", label:"备注", width:200, default:true, editable:true},
+];
+
+const STORAGE_KEY = "vcp.taxonomy.edits.v1";
+
+const state = {
+  q: "",
+  l1: "",
+  prio: "",
+  eval: "",
+  sortKey: "L3_code",
+  sortDir: 1,
+  visible: new Set(COLS.filter(c=>c.default).map(c=>c.key)),
+  edit: false,
+  edits: JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+};
+
+const $ = (s,r=document) => r.querySelector(s);
+const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+
+function buildSummary(){
+  const el = $("#summary");
+  el.innerHTML = "";
+  const all = document.createElement("div");
+  all.className = "card" + (state.l1==="" ? " active" : "");
+  all.innerHTML = `<b>全部</b><span class="pill">L1 ${SUMMARY.length}</span><span class="pill">L3 __N__</span>`;
+  all.onclick = () => { state.l1=""; $("#filter-l1").value=""; render(); };
+  el.appendChild(all);
+  SUMMARY.forEach(s => {
+    const d = document.createElement("div");
+    d.className = "card" + (state.l1===s.L1 ? " active" : "");
+    d.innerHTML = `<b>${s.L1}</b> ${s.name}
+      <span class="pill">L2 ${s.L2}</span>
+      <span class="pill">L3 ${s.L3}</span>
+      <span class="pill" style="color:#ff9aa0">P0 ${s.P0}</span>`;
+    d.onclick = () => { state.l1 = (state.l1===s.L1 ? "" : s.L1); $("#filter-l1").value=state.l1; render(); };
+    el.appendChild(d);
+  });
+}
+
+function buildColbar(){
+  const el = $("#colbar");
+  el.innerHTML = "";
+  COLS.forEach(c => {
+    const t = document.createElement("span");
+    t.className = "toggle" + (state.visible.has(c.key)?" on":"");
+    t.textContent = c.label;
+    t.onclick = () => {
+      if(state.visible.has(c.key)) state.visible.delete(c.key);
+      else state.visible.add(c.key);
+      render();
+    };
+    el.appendChild(t);
+  });
+}
+
+function buildSelectors(){
+  const sl = $("#filter-l1");
+  SUMMARY.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.L1; o.textContent = `${s.L1} · ${s.name}`;
+    sl.appendChild(o);
+  });
+  const evals = Array.from(new Set(ROWS.map(r=>r.eval_methods))).sort();
+  const se = $("#filter-eval");
+  evals.forEach(v => {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = v;
+    se.appendChild(o);
+  });
+}
+
+function applyEdits(rows){
+  return rows.map(r => {
+    const e = state.edits[r.capability_id] || {};
+    return Object.assign({}, r, e);
+  });
+}
+
+function getFiltered(){
+  let rows = applyEdits(ROWS);
+  if(state.l1) rows = rows.filter(r => r.L1_code===state.l1);
+  if(state.prio) rows = rows.filter(r => r.priority===state.prio);
+  if(state.eval) rows = rows.filter(r => r.eval_methods===state.eval);
+  if(state.q){
+    const q = state.q.toLowerCase();
+    rows = rows.filter(r =>
+      Object.values(r).some(v => String(v).toLowerCase().includes(q))
+    );
+  }
+  rows.sort((a,b) => {
+    const av = String(a[state.sortKey] ?? "");
+    const bv = String(b[state.sortKey] ?? "");
+    return av.localeCompare(bv,"zh") * state.sortDir;
+  });
+  return rows;
+}
+
+function render(){
+  buildSummary();
+  buildColbar();
+  const cols = COLS.filter(c => state.visible.has(c.key));
+  const thead = $("#thead-row");
+  thead.innerHTML = "";
+  cols.forEach(c => {
+    const th = document.createElement("th");
+    th.style.minWidth = c.width + "px";
+    th.style.cursor = "pointer";
+    const arrow = state.sortKey===c.key ? (state.sortDir===1?"▲":"▼") : "↕";
+    th.innerHTML = `${c.label}<span class="sort">${arrow}</span>`;
+    th.onclick = () => {
+      if(state.sortKey===c.key) state.sortDir = -state.sortDir;
+      else { state.sortKey = c.key; state.sortDir = 1; }
+      render();
+    };
+    thead.appendChild(th);
+  });
+
+  const rows = getFiltered();
+  const tbody = $("#tbody");
+  tbody.innerHTML = "";
+  $("#empty").style.display = rows.length ? "none" : "block";
+
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    if(state.edit) tr.className = "editable";
+    cols.forEach(c => {
+      const td = document.createElement("td");
+      const v = r[c.key] ?? "";
+      if(c.kind==="prio" && v) td.innerHTML = `<span class="prio ${v}">${v}</span>`;
+      else if(c.key==="L1_code" && v) td.innerHTML = `<span class="chip">${v}</span>`;
+      else if(c.key==="L2_code" && v) td.innerHTML = `<span class="chip">${v}</span>`;
+      else if(c.key==="L3_code" && v) td.innerHTML = `<span class="chip">${v}</span>`;
+      else td.textContent = v;
+      if(state.edit && c.editable){
+        td.contentEditable = "true";
+        td.spellcheck = false;
+        td.dataset.cap = r.capability_id;
+        td.dataset.key = c.key;
+        td.addEventListener("blur", onCellEdit);
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function onCellEdit(e){
+  const td = e.target;
+  const cap = td.dataset.cap, key = td.dataset.key;
+  const val = td.textContent.trim();
+  state.edits[cap] = state.edits[cap] || {};
+  state.edits[cap][key] = val;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.edits));
+}
+
+function exportCSV(){
+  const cols = COLS.filter(c => state.visible.has(c.key));
+  const rows = getFiltered();
+  const escape = v => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+  };
+  const lines = [cols.map(c=>c.label).join(",")];
+  rows.forEach(r => lines.push(cols.map(c=>escape(r[c.key])).join(",")));
+  const blob = new Blob(["﻿"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "vcp_taxonomy_view.csv";
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function bind(){
+  $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
+  $("#filter-l1").addEventListener("change", e => { state.l1 = e.target.value; render(); });
+  $("#filter-prio").addEventListener("change", e => { state.prio = e.target.value; render(); });
+  $("#filter-eval").addEventListener("change", e => { state.eval = e.target.value; render(); });
+  $("#btn-reset").addEventListener("click", () => {
+    state.q = state.l1 = state.prio = state.eval = "";
+    $("#q").value=""; $("#filter-l1").value=""; $("#filter-prio").value=""; $("#filter-eval").value="";
+    render();
+  });
+  $("#btn-export").addEventListener("click", exportCSV);
+  $("#btn-edit").addEventListener("click", e => {
+    state.edit = !state.edit;
+    e.target.classList.toggle("active", state.edit);
+    e.target.textContent = state.edit ? "✓ 退出编辑" : "✎ 进入编辑模式";
+    render();
+  });
+}
+
+buildSelectors();
+bind();
+render();
+</script>
+</body>
+</html>"""
 
 
 if __name__ == "__main__":
