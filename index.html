@@ -6,22 +6,22 @@
 <title>VCP · VLM 能力管理平台 MVP PRD</title>
 <style>
   :root{
-    --bg:#0b0d12; --panel:#11141b; --panel2:#161a23; --border:#232836;
-    --text:#e7ecf3; --muted:#9aa3b2; --accent:#7c9cff; --accent2:#ffd479;
-    --ok:#62d391; --warn:#ffb454; --bad:#ff6b6b; --chip:#1d2230;
+    --bg:#f8fafc; --panel:#ffffff; --panel2:#f1f5f9; --border:#e2e8f0;
+    --text:#0f172a; --muted:#64748b; --accent:#4f6df5; --accent2:#d97706;
+    --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --chip:#f1f5f9;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
   a{color:var(--accent);text-decoration:none}
   a:hover{text-decoration:underline}
   .wrap{max-width:1080px;margin:0 auto;padding:48px 28px 120px}
-  header.hero{padding:40px 32px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(135deg,#151a28 0%,#0f1220 100%);}
+  header.hero{padding:40px 32px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(135deg,#eef2ff 0%,#fef3c7 100%);}
   header.hero .eyebrow{letter-spacing:3px;color:var(--accent);font-size:12px;text-transform:uppercase}
   header.hero h1{margin:10px 0 8px;font-size:34px;letter-spacing:.5px}
   header.hero p.sub{color:var(--muted);margin:0;font-size:15px}
   header.hero .meta{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
   .chip{background:var(--chip);color:var(--muted);border:1px solid var(--border);padding:4px 10px;border-radius:999px;font-size:12px}
-  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);margin:24px -28px 0;padding:10px 28px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(248,250,252,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);margin:24px -28px 0;padding:10px 28px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
   nav.toc a{color:var(--muted)}
   nav.toc a:hover{color:var(--text)}
   section{margin-top:40px}
@@ -39,17 +39,17 @@
   table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
   th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
   th{background:var(--panel2);color:var(--muted);font-weight:600}
-  tr:nth-child(even) td{background:#12151d}
+  tr:nth-child(even) td{background:#f8fafc}
   code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-  pre{background:#0d1018;border:1px solid var(--border);border-radius:10px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.6}
+  pre{background:#f1f5f9;border:1px solid var(--border);border-radius:10px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.6;color:#0f172a}
   .kbd{background:var(--chip);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:12px;color:var(--muted)}
-  .callout{border-left:3px solid var(--accent);background:#141826;padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0;color:#d8def0}
-  .callout.warn{border-color:var(--warn);background:#241d12}
-  .callout.ok{border-color:var(--ok);background:#112217}
+  .callout{border-left:3px solid var(--accent);background:#eef2ff;padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0;color:#1e293b}
+  .callout.warn{border-color:var(--warn);background:#fef3c7}
+  .callout.ok{border-color:var(--ok);background:#dcfce7}
   .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;margin-right:4px;border:1px solid var(--border);background:var(--chip);color:var(--muted)}
-  .tag.p0{border-color:#ff6b6b55;color:#ff9aa0}
-  .tag.p1{border-color:#ffb45455;color:var(--warn)}
-  .tag.p2{border-color:#62d39155;color:var(--ok)}
+  .tag.p0{border-color:#fca5a5;color:#b91c1c;background:#fee2e2}
+  .tag.p1{border-color:#fcd34d;color:#a16207;background:#fef3c7}
+  .tag.p2{border-color:#86efac;color:#15803d;background:#dcfce7}
   .tree{font-size:13.5px}
   details{border:1px solid var(--border);border-radius:10px;padding:6px 12px;margin:6px 0;background:var(--panel)}
   details[open]{background:var(--panel2)}
@@ -59,8 +59,8 @@
   details[open] > summary::before{transform:rotate(90deg)}
   .tree .l1 > summary{font-weight:600;color:var(--accent2);font-size:14.5px}
   .tree .l2 > summary{color:var(--text);font-weight:500}
-  .tree .l3{padding:4px 0 4px 18px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;border-left:1px dashed #2a3042;margin-left:8px}
-  .tree .l3 .bench{color:#8c94a4;font-size:12px;white-space:nowrap}
+  .tree .l3{padding:4px 0 4px 18px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;border-left:1px dashed #cbd5e1;margin-left:8px}
+  .tree .l3 .bench{color:#94a3b8;font-size:12px;white-space:nowrap}
   .flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:12px}
   .flow .step{flex:1;min-width:160px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px}
   .flow .step b{color:var(--accent2)}
