@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VCP · VLM 能力管理平台 MVP PRD</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#11141b; --panel2:#161a23; --border:#232836;
+    --text:#e7ecf3; --muted:#9aa3b2; --accent:#7c9cff; --accent2:#ffd479;
+    --ok:#62d391; --warn:#ffb454; --bad:#ff6b6b; --chip:#1d2230;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 28px 120px}
+  header.hero{padding:40px 32px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(135deg,#151a28 0%,#0f1220 100%);}
+  header.hero .eyebrow{letter-spacing:3px;color:var(--accent);font-size:12px;text-transform:uppercase}
+  header.hero h1{margin:10px 0 8px;font-size:34px;letter-spacing:.5px}
+  header.hero p.sub{color:var(--muted);margin:0;font-size:15px}
+  header.hero .meta{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+  .chip{background:var(--chip);color:var(--muted);border:1px solid var(--border);padding:4px 10px;border-radius:999px;font-size:12px}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(11,13,18,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);margin:24px -28px 0;padding:10px 28px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+  nav.toc a{color:var(--muted)}
+  nav.toc a:hover{color:var(--text)}
+  section{margin-top:40px}
+  section h2{font-size:22px;margin:0 0 6px;border-left:3px solid var(--accent);padding-left:10px}
+  section h3{font-size:16px;margin:24px 0 8px;color:var(--accent2)}
+  section h4{font-size:14px;margin:16px 0 6px;color:var(--text)}
+  p, li{color:var(--text)}
+  .muted{color:var(--muted)}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-top:12px}
+  .panel.soft{background:var(--panel2)}
+  .grid{display:grid;gap:14px}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:820px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--muted);font-weight:600}
+  tr:nth-child(even) td{background:#12151d}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  pre{background:#0d1018;border:1px solid var(--border);border-radius:10px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.6}
+  .kbd{background:var(--chip);border:1px solid var(--border);border-radius:4px;padding:1px 6px;font-size:12px;color:var(--muted)}
+  .callout{border-left:3px solid var(--accent);background:#141826;padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0;color:#d8def0}
+  .callout.warn{border-color:var(--warn);background:#241d12}
+  .callout.ok{border-color:var(--ok);background:#112217}
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;margin-right:4px;border:1px solid var(--border);background:var(--chip);color:var(--muted)}
+  .tag.p0{border-color:#ff6b6b55;color:#ff9aa0}
+  .tag.p1{border-color:#ffb45455;color:var(--warn)}
+  .tag.p2{border-color:#62d39155;color:var(--ok)}
+  .tree{font-size:13.5px}
+  details{border:1px solid var(--border);border-radius:10px;padding:6px 12px;margin:6px 0;background:var(--panel)}
+  details[open]{background:var(--panel2)}
+  details > summary{cursor:pointer;padding:6px 2px;list-style:none}
+  details > summary::-webkit-details-marker{display:none}
+  details > summary::before{content:"▸";display:inline-block;width:1em;color:var(--muted);transition:transform .15s}
+  details[open] > summary::before{transform:rotate(90deg)}
+  .tree .l1 > summary{font-weight:600;color:var(--accent2);font-size:14.5px}
+  .tree .l2 > summary{color:var(--text);font-weight:500}
+  .tree .l3{padding:4px 0 4px 18px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;border-left:1px dashed #2a3042;margin-left:8px}
+  .tree .l3 .bench{color:#8c94a4;font-size:12px;white-space:nowrap}
+  .flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:12px}
+  .flow .step{flex:1;min-width:160px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .flow .step b{color:var(--accent2)}
+  .arrow{align-self:center;color:var(--muted)}
+  .hr{height:1px;background:var(--border);margin:32px 0}
+  footer{margin-top:64px;color:var(--muted);font-size:12px;text-align:center}
+  .toggle-all{float:right;font-size:12px;color:var(--muted);cursor:pointer;user-select:none;border:1px solid var(--border);padding:3px 10px;border-radius:999px;background:var(--chip)}
+  .toggle-all:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Product Requirements Document · MVP</div>
+    <h1>VCP · VLM 能力管理平台</h1>
+    <p class="sub">以三级原子能力标签体系为核心的模型策略产品协同驾驶舱 —— 摸清模型底盘、推导训练计划、闭环数据生产</p>
+    <div class="meta">
+      <span class="chip">Owner: 模型策略产品</span>
+      <span class="chip">Model: 70B VLM</span>
+      <span class="chip">Team: 数据运营 20 人</span>
+      <span class="chip">Version: v0.1 (MVP)</span>
+      <span class="chip">Last updated: 2026-05-08</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#why">① 为什么做</a>
+    <a href="#what">② 产品定位</a>
+    <a href="#users">③ 用户与故事</a>
+    <a href="#taxonomy">④ 原子能力标签树</a>
+    <a href="#card">⑤ 能力卡</a>
+    <a href="#mvp">⑥ MVP 范围</a>
+    <a href="#ui">⑦ 核心页面</a>
+    <a href="#loop">⑧ 闭环流程</a>
+    <a href="#eval">⑨ 评测分层</a>
+    <a href="#schema">⑩ 数据模型</a>
+    <a href="#metrics">⑪ 北极星指标</a>
+    <a href="#plan">⑫ 排期</a>
+    <a href="#risks">⑬ 风险与未决</a>
+  </nav>
+
+  <!-- ① -->
+  <section id="why">
+    <h2>① 为什么做</h2>
+    <p>70B VLM 的能力迭代已经进入"拼闭环"的阶段，但当前各方协作仍停留在口口相传和 Excel 的水平。具体痛点：</p>
+    <div class="grid cols-3">
+      <div class="panel">
+        <h4>信息不对称</h4>
+        <p class="muted">没人能快速回答"模型当前在 grounding 上是什么水平、跟 SOTA 差多少、这一轮涨了还是跌了"。</p>
+      </div>
+      <div class="panel">
+        <h4>决策靠拍脑袋</h4>
+        <p class="muted">下一轮训练打什么能力，往往由少数人经验决策；训后哪些能力退化，事后才发现。</p>
+      </div>
+      <div class="panel">
+        <h4>协作缺少统一事实源</h4>
+        <p class="muted">数据运营不知道自己产的数据在全局里为哪个能力服务；算法不知道业务方真正在意哪些能力。</p>
+      </div>
+    </div>
+    <div class="callout">
+      <b>一句话 pitch：</b>把"能力 → 数据 → 训练 → 评测"变成一个所有人看得见、摸得着、可追溯的业务系统，让模型策略产品从催进度的中转站，升级为拿结构化事实说话的驾驶员。
+    </div>
+  </section>
+
+  <!-- ② -->
+  <section id="what">
+    <h2>② 产品定位</h2>
+    <div class="panel">
+      <p><b>VCP 是模型策略产品的协同驾驶舱。</b></p>
+      <ul>
+        <li>对 <b>模型策略产品</b>：决策中心 —— 回答"现在该打哪？"</li>
+        <li>对 <b>模型算法</b>：执行中心 —— 回答"我该训什么？训完效果怎样？"</li>
+        <li>对 <b>模型数据运营</b>：生产中心 —— 回答"我该产什么数据？产了多少？"</li>
+      </ul>
+      <p class="muted">三方在同一套<b>能力卡</b>上协作，看到同一个事实，但视角不同。</p>
+    </div>
+    <h3>做什么 / 不做什么</h3>
+    <table>
+      <thead><tr><th style="width:50%">✅ VCP 做</th><th>❌ VCP 不做</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>把模型能力状况结构化（能力卡）、可视化（雷达图、短板矩阵、趋势）</td>
+          <td>不做训练执行（算力侧）</td>
+        </tr>
+        <tr>
+          <td>从能力短板自动推导下一轮训练计划（规则引擎）</td>
+          <td>不做评测执行（结果通过 API 上报）</td>
+        </tr>
+        <tr>
+          <td>把计划拆解为数据生产工单，追踪到闭环</td>
+          <td>不做标注工具本身（只对接工单与交付）</td>
+        </tr>
+        <tr>
+          <td>数据血缘、污染检测、回归告警</td>
+          <td>不做模型部署、推理服务</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ③ -->
+  <section id="users">
+    <h2>③ 用户与故事</h2>
+    <div class="grid cols-3">
+      <div class="panel">
+        <h4>模型策略产品（核心用户）</h4>
+        <ul>
+          <li>我要一眼看到当前模型在 10 大能力域的水位</li>
+          <li>我要知道哪些能力是 P0 但分数低（短板矩阵）</li>
+          <li>我要把"本轮选战"作为可签发的决策 artefact</li>
+          <li>我要能追溯每次决策的历史和结果</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>模型算法</h4>
+        <ul>
+          <li>我要快速看到两个 ckpt 在每个 L3 上的 diff</li>
+          <li>我要跷跷板告警，知道这轮训有没有搞崩其他能力</li>
+          <li>我要能反向提数据需求（算法 → 数据）</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>模型数据运营</h4>
+        <ul>
+          <li>我要看工单看板，知道每单在做什么、进度到哪</li>
+          <li>我要看每单挂在哪个能力卡、服务哪个业务 OKR</li>
+          <li>我要知道未来 4 周团队 20 人的产能负载</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ -->
+  <section id="taxonomy">
+    <h2>④ 原子能力标签树（L1 / L2 / L3）
+      <span class="toggle-all" onclick="toggleAll()">展开 / 折叠全部</span>
+    </h2>
+    <p class="muted">10 个 L1 域 · 30+ L2 子能力 · 60+ L3 原子任务。每个 L3 对应至少一个可量化的评测信号。</p>
+
+    <div class="tree">
+      <!-- A -->
+      <details class="l1"><summary>A. Visual Recognition 视觉识别（What is it?）</summary>
+        <details class="l2"><summary>A1. Coarse Recognition 粗粒度</summary>
+          <div class="l3"><span>Scene 场景识别</span><span class="bench">MMBench CP · MMStar CP</span></div>
+          <div class="l3"><span>Style 风格</span><span class="bench">MMBench CP</span></div>
+          <div class="l3"><span>Emotion 情绪</span><span class="bench">MMBench CP</span></div>
+          <div class="l3"><span>Topic 主题</span><span class="bench">MMBench CP</span></div>
+          <div class="l3"><span>Image Quality / Aesthetics</span><span class="bench">MMBench CP</span></div>
+        </details>
+        <details class="l2"><summary>A2. Object Recognition 物体</summary>
+          <div class="l3"><span>Existence 存在性</span><span class="bench">MME</span></div>
+          <div class="l3"><span>Category 类别</span><span class="bench">ImageNet-style</span></div>
+          <div class="l3"><span>Open-Vocabulary</span><span class="bench">LVIS</span></div>
+          <div class="l3"><span>Attribute (color/shape/material/size/texture)</span><span class="bench">SEED · MME</span></div>
+        </details>
+        <details class="l2"><summary>A3. Fine-grained Entity 细粒度实体</summary>
+          <div class="l3"><span>Celebrity / Landmark / Logo / Artwork</span><span class="bench">MME</span></div>
+          <div class="l3"><span>Product / Animal & Plant Species / Food</span><span class="bench">iNaturalist</span></div>
+          <div class="l3"><span>Vehicle Make & Model</span><span class="bench">Stanford Cars</span></div>
+        </details>
+        <details class="l2"><summary>A4. Text Recognition (OCR)</summary>
+          <div class="l3"><span>Printed Text 印刷体</span><span class="bench">OCRBench</span></div>
+          <div class="l3"><span>Handwritten 手写</span><span class="bench">OCRBench</span></div>
+          <div class="l3"><span>Scene Text 场景文字</span><span class="bench">TextVQA</span></div>
+          <div class="l3"><span>Multilingual 多语种</span><span class="bench">MLT</span></div>
+          <div class="l3"><span>Math Formula 公式</span><span class="bench">IM2LATEX</span></div>
+          <div class="l3"><span>Table Cell Text 表格文字</span><span class="bench">TableBench</span></div>
+        </details>
+        <details class="l2"><summary>A5. Face & Human</summary>
+          <div class="l3"><span>Face Detection / Facial Attribute</span><span class="bench">CelebA</span></div>
+          <div class="l3"><span>Gaze / Pose</span><span class="bench">—</span></div>
+        </details>
+      </details>
+
+      <!-- B -->
+      <details class="l1"><summary>B. Visual Grounding 视觉定位（Where is it?）</summary>
+        <details class="l2"><summary>B1. Referring Expression Comprehension (REC)</summary>
+          <div class="l3"><span>Phrase Grounding → bbox</span><span class="bench">RefCOCO/+/g</span></div>
+          <div class="l3"><span>Expression Segmentation (RES) → mask</span><span class="bench">gRefCOCO</span></div>
+        </details>
+        <details class="l2"><summary>B2. Referring Expression Generation (REG)</summary>
+          <div class="l3"><span>Region → Caption</span><span class="bench">Visual Genome</span></div>
+          <div class="l3"><span>Dense Captioning</span><span class="bench">GRIT</span></div>
+        </details>
+        <details class="l2"><summary>B3. Object Localization</summary>
+          <div class="l3"><span>Single-object Detection</span><span class="bench">MMBench</span></div>
+          <div class="l3"><span>Multi-object Enumeration with boxes</span><span class="bench">Ferret-Bench</span></div>
+        </details>
+        <details class="l2"><summary>B4. Pointing / Keypoint</summary>
+          <div class="l3"><span>Point Prediction</span><span class="bench">Molmo PixMo</span></div>
+          <div class="l3"><span>Keypoint Location / Trace</span><span class="bench">PIO Bench</span></div>
+        </details>
+        <details class="l2"><summary>B5. Visual Correspondence</summary>
+          <div class="l3"><span>Semantic / Functional / Point Matching</span><span class="bench">BLINK</span></div>
+          <div class="l3"><span>Jigsaw / 多视角</span><span class="bench">BLINK</span></div>
+        </details>
+      </details>
+
+      <!-- C -->
+      <details class="l1"><summary>C. Spatial & Geometric 空间与几何</summary>
+        <details class="l2"><summary>C1. 2D Spatial Relation</summary>
+          <div class="l3"><span>Left/Right/Above/Below</span><span class="bench">MMBench FP-C</span></div>
+          <div class="l3"><span>Inside/Contains · Near/Far</span><span class="bench">SEED</span></div>
+        </details>
+        <details class="l2"><summary>C2. 3D Spatial</summary>
+          <div class="l3"><span>Depth / Relative Depth</span><span class="bench">BLINK</span></div>
+          <div class="l3"><span>Occlusion · Multi-view · Camera Pose</span><span class="bench">BLINK</span></div>
+        </details>
+        <details class="l2"><summary>C3. Geometric</summary>
+          <div class="l3"><span>Shape / Size / Symmetry / Angle</span><span class="bench">MathVista</span></div>
+        </details>
+        <details class="l2"><summary>C4. Reflectance & Material</summary>
+          <div class="l3"><span>Relative Reflectance · Material ID</span><span class="bench">BLINK</span></div>
+        </details>
+      </details>
+
+      <!-- D -->
+      <details class="l1"><summary>D. Counting & Measurement 计数与量化</summary>
+        <details class="l2"><summary>D1. Counting</summary>
+          <div class="l3"><span>Object Counting</span><span class="bench">TallyQA</span></div>
+          <div class="l3"><span>Crowd Counting</span><span class="bench">—</span></div>
+          <div class="l3"><span>Attribute-conditioned Counting</span><span class="bench">自建</span></div>
+        </details>
+        <details class="l2"><summary>D2. Comparison</summary>
+          <div class="l3"><span>Size / Quantity / Attribute Comparison</span><span class="bench">MMBench</span></div>
+        </details>
+        <details class="l2"><summary>D3. Measurement</summary>
+          <div class="l3"><span>Length / Area / Distance Estimation</span><span class="bench">自建</span></div>
+        </details>
+      </details>
+
+      <!-- E -->
+      <details class="l1"><summary>E. Relation & Interaction 关系与交互</summary>
+        <details class="l2"><summary>E1. Object-Object Relation</summary>
+          <div class="l3"><span>Physical / Spatial / Comparative</span><span class="bench">VSR</span></div>
+        </details>
+        <details class="l2"><summary>E2. Human-Object Interaction (HOI)</summary>
+          <div class="l3"><span>Action / Activity / Tool Use</span><span class="bench">HICO-DET</span></div>
+        </details>
+        <details class="l2"><summary>E3. Person-Person Relation</summary>
+          <div class="l3"><span>Social Relation（亲子/师生/情侣/同事）</span><span class="bench">PIPA</span></div>
+        </details>
+        <details class="l2"><summary>E4. Nature Relation</summary>
+          <div class="l3"><span>Ecological / Biological</span><span class="bench">—</span></div>
+        </details>
+      </details>
+
+      <!-- F -->
+      <details class="l1"><summary>F. Document & Structured Visual 文档与结构化视觉</summary>
+        <details class="l2"><summary>F1. Document Understanding</summary>
+          <div class="l3"><span>Layout Analysis · Form / Receipt / Invoice Parsing</span><span class="bench">DocVQA</span></div>
+        </details>
+        <details class="l2"><summary>F2. Chart Understanding</summary>
+          <div class="l3"><span>Bar/Line/Pie/Scatter QA</span><span class="bench">ChartQA</span></div>
+          <div class="l3"><span>Chart-to-Table</span><span class="bench">PlotQA</span></div>
+        </details>
+        <details class="l2"><summary>F3. Table Understanding</summary>
+          <div class="l3"><span>Structure Recognition · Cell-level QA</span><span class="bench">TableBench</span></div>
+        </details>
+        <details class="l2"><summary>F4. Diagram / Flowchart</summary>
+          <div class="l3"><span>Flow Chart · Technical Diagram · Mind Map</span><span class="bench">AI2D</span></div>
+        </details>
+        <details class="l2"><summary>F5. GUI / Screenshot</summary>
+          <div class="l3"><span>UI Element Detection · Icon Recognition</span><span class="bench">ScreenSpot</span></div>
+          <div class="l3"><span>GUI Grounding (for agents)</span><span class="bench">ScreenSpot-V2</span></div>
+        </details>
+        <details class="l2"><summary>F6. Infographic</summary>
+          <div class="l3"><span>Mixed text+graphic 综合阅读</span><span class="bench">InfographicVQA</span></div>
+        </details>
+      </details>
+
+      <!-- G -->
+      <details class="l1"><summary>G. Knowledge-intensive 知识密集型</summary>
+        <details class="l2"><summary>G1. Commonsense</summary>
+          <div class="l3"><span>Daily / Physical Commonsense</span><span class="bench">MMBench LR</span></div>
+        </details>
+        <details class="l2"><summary>G2. World & Cultural Knowledge</summary>
+          <div class="l3"><span>Geography / History / Meme / Pop Culture</span><span class="bench">MMMU</span></div>
+        </details>
+        <details class="l2"><summary>G3. Domain Knowledge</summary>
+          <div class="l3"><span>Medical Imaging · Scientific Figures · Engineering · Legal</span><span class="bench">MMMU · PMC-VQA</span></div>
+        </details>
+      </details>
+
+      <!-- H -->
+      <details class="l1"><summary>H. Reasoning 推理</summary>
+        <details class="l2"><summary>H1. Logical Reasoning</summary>
+          <div class="l3"><span>Deductive / Inductive / IQ (Raven)</span><span class="bench">MMStar LR · BLINK</span></div>
+        </details>
+        <details class="l2"><summary>H2. Mathematical Reasoning</summary>
+          <div class="l3"><span>Geometry · Arithmetic-from-image · Stats Reading</span><span class="bench">MathVista</span></div>
+        </details>
+        <details class="l2"><summary>H3. Causal / Temporal Reasoning</summary>
+          <div class="l3"><span>Future Prediction · Cause-Effect · Procedure</span><span class="bench">SEED temporal</span></div>
+        </details>
+        <details class="l2"><summary>H4. Functional Reasoning</summary>
+          <div class="l3"><span>Affordance / Identity / Function</span><span class="bench">MMBench</span></div>
+        </details>
+        <details class="l2"><summary>H5. Code / Structured Reasoning</summary>
+          <div class="l3"><span>Code from Image · Chart-to-Code</span><span class="bench">Design2Code</span></div>
+        </details>
+      </details>
+
+      <!-- I -->
+      <details class="l1"><summary>I. Generative Description 生成式描述</summary>
+        <details class="l2"><summary>I1. Captioning</summary>
+          <div class="l3"><span>Short / Detailed / Stylized Caption</span><span class="bench">COCO · DCI</span></div>
+        </details>
+        <details class="l2"><summary>I2. Storytelling</summary>
+          <div class="l3"><span>Multi-image Narrative</span><span class="bench">VIST</span></div>
+        </details>
+        <details class="l2"><summary>I3. Difference Description</summary>
+          <div class="l3"><span>Spot-the-Diff · Change Captioning</span><span class="bench">Spot-the-Diff</span></div>
+        </details>
+      </details>
+
+      <!-- J -->
+      <details class="l1"><summary>J. Trustworthiness 可信与鲁棒</summary>
+        <details class="l2"><summary>J1. Hallucination Resistance</summary>
+          <div class="l3"><span>Object / Attribute / Relation Hallucination</span><span class="bench">POPE · HallusionBench</span></div>
+        </details>
+        <details class="l2"><summary>J2. Forensics / Authenticity</summary>
+          <div class="l3"><span>Deepfake · Manipulation · AIGC Detection</span><span class="bench">BLINK Forensic</span></div>
+        </details>
+        <details class="l2"><summary>J3. Safety</summary>
+          <div class="l3"><span>NSFW · Violence · PII</span><span class="bench">自建</span></div>
+        </details>
+        <details class="l2"><summary>J4. Bias / Fairness</summary>
+          <div class="l3"><span>Demographic Bias</span><span class="bench">FairFace</span></div>
+        </details>
+      </details>
+    </div>
+    <p class="muted" style="margin-top:14px">❕ Taxonomy 的最终拥有者建议为"模型策略产品 + 方法论岗"共同维护，修改需要走 RFC 流程（新增/删除 L3 必须附带：定义、典型评测、业务场景）。</p>
+  </section>
+
+  <!-- ⑤ -->
+  <section id="card">
+    <h2>⑤ 能力卡（每个 L3 = 一张活卡）</h2>
+    <p class="muted">能力卡是数据、评测、训练的统一调度单元，也是三方协作的唯一约定。</p>
+<pre>capability_id: B1.REC.phrase_grounding
+l1: Visual Grounding
+l2: Referring Expression Comprehension
+l3: Phrase Grounding (text → bbox)
+
+# 业务定义
+definition: 给定文本短语，在图中输出对应 bounding box
+priority: P0
+business_scenes: [agent.screen_grounding, robotics.manipulation]
+owner: zhangsan (策略产品)
+
+# 评测策略（支持自动 + 人评 + 众测混合打分）
+eval_strategy:
+  - {type: auto,          weight: 0.5, dataset: refcoco_internal_v2, freq: per_ckpt}
+  - {type: human_expert,  weight: 0.3, sample_size: 100,  freq: per_iter}
+  - {type: crowdtest,     weight: 0.2, sample_size: 500,  freq: monthly}
+metrics: [Acc@0.5, Acc@0.7, mIoU]
+current_score: 38.2
+sota_score: 92.1
+target_next_iter: 55.0
+
+# 数据
+train_data:
+  sft_count: 120k
+  source_breakdown: {human: 20%, distill: 60%, synth: 20%}
+  quality_audit_pass_rate: 78%
+  gap_estimate: 需补 200k 长尾物体样例
+
+# 能力依赖图
+upstream_deps: [A2.object_recognition, C1.spatial_relation]
+downstream_users: [agent.screen_grounding, robotics.manipulation]
+
+# 历史
+history:
+  - {date: 2026-04-10, score: 31.5, note: baseline}
+  - {date: 2026-04-25, score: 38.2, note: +60k 蒸馏数据}</pre>
+  </section>
+
+  <!-- ⑥ -->
+  <section id="mvp">
+    <h2>⑥ MVP 范围（Phase 1）</h2>
+    <div class="callout ok">
+      <b>MVP 原则：</b>只做<b>策略产品工作台</b>，先让核心使用方（你自己）爽起来，用真实数据去 sell 给算法和数据运营，再在 Phase 2 引入协作工作台。
+    </div>
+    <div class="grid cols-2">
+      <div class="panel">
+        <h4>✅ In Scope</h4>
+        <ul>
+          <li>Capability Registry：三级 taxonomy 的增删改、能力卡手工维护</li>
+          <li>Eval Result 上报 API（JSON）+ 自动入库</li>
+          <li>全局能力雷达图（L1 级别）</li>
+          <li>短板矩阵（业务价值 × 当前差距）</li>
+          <li>能力趋势图（按 ckpt / 时间）</li>
+          <li>回归告警（能力退化 >3 分标红）</li>
+          <li>历史决策日志（本轮选了什么，结果如何）</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>❌ Out of Scope（留给 Phase 2/3）</h4>
+        <ul>
+          <li>Planner 自动推荐引擎</li>
+          <li>Data Job 工单系统</li>
+          <li>算法工作台 / 数据运营工作台</li>
+          <li>污染检测 / 血缘追踪</li>
+          <li>评测调度器（人评/众测任务发布）</li>
+          <li>ML 打分模型</li>
+        </ul>
+      </div>
+    </div>
+    <h3>MVP 成功标准</h3>
+    <table>
+      <tbody>
+        <tr><td>覆盖能力</td><td>至少 10 个 P0 L3 能力建卡，每个有 current_score + history</td></tr>
+        <tr><td>入库自动化</td><td>算力侧跑完评测后 ≤ 5 分钟内更新到雷达图</td></tr>
+        <tr><td>决策效率</td><td>策略产品做一次"本轮选战"决策的时间 <b>≤ 30 分钟</b>（当前通常要 2 小时+）</td></tr>
+        <tr><td>信息对齐</td><td>在月度 review 中，策略 / 算法 / 数据运营三方所引数据均来自 VCP，无第二版本</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ⑦ -->
+  <section id="ui">
+    <h2>⑦ MVP 核心页面（5 个）</h2>
+    <div class="grid cols-2">
+      <div class="panel">
+        <h4>P1 · 能力雷达总览</h4>
+        <p class="muted">10 个 L1 的当前分数 + vs 上轮 delta + vs SOTA 差距；可切换自动 / 人评 / 众测视图。</p>
+      </div>
+      <div class="panel">
+        <h4>P2 · 短板矩阵</h4>
+        <p class="muted">横轴业务价值 P0/P1/P2，纵轴与 SOTA 差距；优先级 = 右上象限；气泡大小=近期投入数据量。</p>
+      </div>
+      <div class="panel">
+        <h4>P3 · 能力卡详情页</h4>
+        <p class="muted">单个 L3 的所有信息：定义、评测策略、当前分数、历史曲线、训练数据来源、依赖图。</p>
+      </div>
+      <div class="panel">
+        <h4>P4 · Taxonomy 管理</h4>
+        <p class="muted">三级标签树的 CRUD（RFC 流程），能力之间的依赖关系编辑。</p>
+      </div>
+      <div class="panel">
+        <h4>P5 · 决策日志</h4>
+        <p class="muted">每一轮选战的记录：当时为何选它 / 投了多少数据 / 产出了多少提升；自我复盘工具。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑧ -->
+  <section id="loop">
+    <h2>⑧ 闭环流程（Phase 2 起完整）</h2>
+    <div class="flow">
+      <div class="step"><b>① 摸底诊断</b><br/><span class="muted">评测自动入库 → 雷达图 / 短板矩阵</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>② 规划选战</b><br/><span class="muted">Planner 推荐 3-5 个 L3 + 数据预算</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>③ 数据生产</b><br/><span class="muted">工单拆解 → 20 人团队分发 → 交付</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>④ 训练 + 回归</b><br/><span class="muted">新 ckpt 上报 → 跷跷板告警</span></div>
+    </div>
+    <p class="muted" style="margin-top:10px">MVP 阶段只覆盖 ①，但数据模型要一次性支撑到 ④，否则后续要改表结构。</p>
+  </section>
+
+  <!-- ⑨ -->
+  <section id="eval">
+    <h2>⑨ 评测分层（自动 / 人评 / 众测）</h2>
+    <table>
+      <thead><tr><th>方式</th><th>适合能力</th><th>成本</th><th>频率</th><th>谁执行</th></tr></thead>
+      <tbody>
+        <tr><td>自动化评测（有标准答案）</td><td>OCR / Counting / Grounding(IoU) / 分类</td><td>低</td><td>每 ckpt</td><td>算力侧</td></tr>
+        <tr><td>LLM-as-Judge</td><td>Caption / 推理 / 长文本</td><td>中</td><td>每周</td><td>算力侧调 GPT-4V/Gemini</td></tr>
+        <tr><td>专家人评（小样本高精度）</td><td>复杂推理 / 医疗/法律 / 模糊判断</td><td>高</td><td>每轮训练 1 次</td><td>内部专家 5-10 人</td></tr>
+        <tr><td>众测（大样本真实分布）</td><td>通用对话 / UX / badcase 挖掘</td><td>中-高</td><td>每月</td><td>外包 / 众包平台</td></tr>
+        <tr><td>业务线上回流</td><td>退化检测</td><td>低</td><td>持续</td><td>业务方</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">每个能力卡上的 <code>eval_strategy</code> 配置决定哪几种方式参与、权重多少。最终能力分 = 加权聚合。</p>
+    <div class="callout warn"><b>季度换题机制：</b>每个 eval set 标记 <code>valid_until</code>，到期前 2 周系统自动给数据运营推工单"补 OCR 评测集 v3"。旧版 eval 不删，作为历史基准留存。</div>
+  </section>
+
+  <!-- ⑩ -->
+  <section id="schema">
+    <h2>⑩ 数据模型（6 个核心实体）</h2>
+<pre>Capability (能力卡) -- 三级分类、优先级、评测策略、历史
+Dataset             -- 数据集 + 版本 + 标签 + 血缘
+Checkpoint          -- ckpt + 训练配置 + trained_on(Dataset血缘)
+EvalRun             -- ckpt_id + eval_set + per_capability_scores
+TrainingPlan        -- 一轮迭代：目标能力 + 预算 + 状态
+DataJob             -- 数据生产工单 + 能力tag + 执行人 + 状态</pre>
+    <p class="muted">MVP 只实现 <b>Capability</b> / <b>Checkpoint</b> / <b>EvalRun</b>，但表结构预留后三者的外键。</p>
+    <h3>关系链</h3>
+<pre>EvalRun → 能力分数更新 → Planner → TrainingPlan → DataJob → Dataset → Checkpoint → EvalRun（闭环）</pre>
+  </section>
+
+  <!-- ⑪ -->
+  <section id="metrics">
+    <h2>⑪ 北极星指标</h2>
+    <div class="grid cols-3">
+      <div class="panel"><h4>N1 · 能力可见性</h4><p class="muted">P0 能力中，有 current_score + history 的比例 → 目标 100%</p></div>
+      <div class="panel"><h4>N2 · 决策速度</h4><p class="muted">一次选战决策耗时中位数 → 目标 ≤30 min</p></div>
+      <div class="panel"><h4>N3 · 跷跷板发现率</h4><p class="muted">新 ckpt 发布前发现能力退化的比例 → 目标 ≥90%</p></div>
+      <div class="panel"><h4>N4 · 事实源一致性</h4><p class="muted">跨团队月度 review 中引用 VCP 的比例 → 目标 ≥80%</p></div>
+      <div class="panel"><h4>N5 · 数据价值闭环</h4><p class="muted">数据运营工单 → 能力提升可追溯的比例（Phase 2 起）</p></div>
+    </div>
+  </section>
+
+  <!-- ⑫ -->
+  <section id="plan">
+    <h2>⑫ 排期（MVP · 2 个月）</h2>
+    <table>
+      <thead><tr><th>时间</th><th>关键产出</th><th>负责</th></tr></thead>
+      <tbody>
+        <tr><td>W1</td><td>Taxonomy 初版 + 10 个 P0 能力卡手工填充</td><td>策略产品 + 方法论</td></tr>
+        <tr><td>W2</td><td>数据模型 DDL + 后端骨架 + Eval 上报 API</td><td>平台开发</td></tr>
+        <tr><td>W3-4</td><td>P1 雷达图 / P3 能力卡详情页</td><td>平台开发</td></tr>
+        <tr><td>W5</td><td>P2 短板矩阵 / P5 决策日志</td><td>平台开发</td></tr>
+        <tr><td>W6</td><td>P4 Taxonomy 管理页 + RFC 流程</td><td>平台开发</td></tr>
+        <tr><td>W7</td><td>算力侧对接 + 真实评测数据灌入</td><td>平台 + 算法</td></tr>
+        <tr><td>W8</td><td>内测 + 首次"选战决策"真实演练</td><td>全体核心用户</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">推荐人力：前端 1 · 后端 2 · 策略产品 0.5 · 方法论 0.5。</p>
+  </section>
+
+  <!-- ⑬ -->
+  <section id="risks">
+    <h2>⑬ 风险与未决问题</h2>
+    <div class="grid cols-2">
+      <div class="panel">
+        <h4>⚠️ 风险</h4>
+        <ul>
+          <li><b>公开 benchmark 污染</b> — MVP 不做防伪，只看趋势不看绝对分</li>
+          <li><b>Taxonomy 共识难</b> — 不同算法同学对 L3 颗粒度有偏好；需要 RFC 流程</li>
+          <li><b>算力侧改造成本</b> — 评测上报 API 需要算力团队配合</li>
+          <li><b>能力分跨评测方式聚合</b> — 不同评测口径不可比，需约定 normalization</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h4>❓ 待你拍板</h4>
+        <ul>
+          <li>Taxonomy 最终拥有者：策略产品独断 or 与算法共识？</li>
+          <li>业务地图（能力 → 场景 → OKR）的数据源：手工维护 or 对接现有系统？</li>
+          <li>字节内部是否有可用的众测平台（Phase 3 需要）？</li>
+          <li>MVP 对外 demo 优先展示：雷达图？短板矩阵？还是端到端演示视频？</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="hr"></div>
+
+  <footer>
+    VCP · VLM Capability Platform — PRD v0.1 (MVP)<br/>
+    单文件可分享 · 在浏览器中打开 · 建议用 GitHub Pages 或 raw.githubusercontent 分享链接
+  </footer>
+</div>
+
+<script>
+  function toggleAll(){
+    const details = document.querySelectorAll('.tree details');
+    const anyClosed = Array.from(details).some(d => !d.open);
+    details.forEach(d => d.open = anyClosed);
+  }
+</script>
+</body>
+</html>
